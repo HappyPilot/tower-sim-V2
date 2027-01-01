@@ -1,0 +1,10 @@
+native/target/
+node_modules/
+local/
+*.dat
+*.log
+*.partial
+.env*
+*.json
+!package.json
+!package-lock.json

@@ -1,0 +1,20 @@
+Selected catalog facts are adapted from TheTowerSDK 4.4.0, MIT licensed.
+Upstream: https://github.com/BeardedUnicorn/TheTowerSDK
+Pinned commit: 4da1f9eff1f6c858f8e9b65a599760d9cbf94da2
+License: SDK-4.4.0-LICENSE (retained verbatim from the pinned commit).
+
+Sources:
+- facts/v29.2.0/relics.json and the explicitly indexed generated relic table:
+  shared relic mapping supplement at indices321-349; overlap307-320 checked.
+- src/data/generated/vault-v29.generated.ts and facts/v30.0.0/vault-upgrades.json:
+  firing chance nodes50,60,70 with explicit percentage-point values.
+
+Consumers: src/progression-components.mjs and src/firing-components.mjs.
+The existing SDK dependency remains pinned at0.14.1. These bounded data additions
+are separately attributed and checked; they are not evidence of full equivalence
+to the original game, and the relic fact fixture itself names versionv29.2.0.
+
+Additional qualified Berserker source constants and arithmetic are referenced from
+src/mechanics/combat/berserker.ts, src/data/cards/data.ts, and the existing
+Vault1210 facts at the same pinned commit. The absorbed-hit and tournament
+runtime policies are not claimed as implemented by this partial farm model.
