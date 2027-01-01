@@ -11902,6 +11902,54 @@ mod integration_tests {
         s
     }
     #[test]
+    fn joint_uw_bot_guardian_perk_module_scheduler_matrix_v2() {
+        let mut s = economy_scenario();
+        s.wave_ticks = 30;
+        s.spawn_gap = 6;
+        s.shot_gap = 3;
+        s.boss_every = 2;
+        s.rules.projectile = 20.;
+        s.rules.armor = 0;
+        s.health = 1e8;
+        let g = s.spatial.as_mut().unwrap();
+        g.range = g.spawn_radius;
+        g.basic_speed = 0.05;
+        g.boss_speed = 0.05;
+        g.hole = spatial::Hole { count: 1, cooldown: 10, duration: 5,
+            center_radius: 6., radius: 20., pull_per_tick: 0.1 };
+        s.source_bh_perk_wave = 2;
+        s.source_bh_perk_ticks = 2;
+        let u = s.uw.as_mut().unwrap();
+        u.sl_count=4; u.sl_angle=180.; u.sl_bonus=3.;
+        let mut bots = support::fixture();
+        bots.mines=None;
+        s.support=Some(bots);
+        let mut controls=control::fixture();
+        controls.bounty.as_mut().unwrap().pulse.cd=2;
+        s.control=Some(controls);
+        s.unique=Some(unique::Config {strike_ticks: 5, ..unique::Config::default()});
+        let t = vec![Stat {hp:100.,damage:1.};12];
+        let mut c = combat(); c[10]=0.;
+        let mut coverage=[0u64;8];
+        for seed in 712001..712017 {
+            s.seed=seed;
+            let a=both(s,&t,c);
+            let e=a.economy.unwrap();
+            let u=a.uw.unwrap();
+            let b=a.support.unwrap();
+            let g=a.control.unwrap();
+            let m=a.unique.unwrap();
+            assert!(e.valid()&&u.valid()&&b.valid()&&g.valid()&&m.valid(a.tick));
+            assert!(a.accounting.unwrap().valid(a.killed));
+            let vals=[e.gt_starts,e.dw_fires,u.bh_tagged_kills,u.spotlight_kills,
+                b.golden_kills,g.bounty_marks,m.strike_triggers,e.combo_paid];
+            for (x,y) in coverage.iter_mut().zip(vals){*x+=y;}
+        }
+        println!("SYNTHETIC joint activation coverage: {coverage:?}");
+        assert!(coverage.into_iter().all(|x|x>0),"vacuous combined fixture");
+    }
+
+    #[test]
     fn economy_old_first_normal_wave_retained_reference() {
         let mut s=economy_scenario();
         s.wave_ticks=120;
