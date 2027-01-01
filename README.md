@@ -20,7 +20,7 @@ The example is entirely synthetic. Set the last argument to an available CPU-wor
 ```sh
 node inspect-export.mjs /path/to/your/tool_export.json
 ```
-Only export version 1, game build 1330, data version 37 is admitted here. Output inventories selected presets and checks static fields. It explicitly denies exact replay and native forecasts. Keep your game exports outside the Git checkout. This program reads a local file only; it does not send the input elsewhere.
+Only export version 1, game build 1330, data version 37 is admitted here. Output inventories selected presets and checks static fields. It also reports explicit module-slot migration evidence, neutral or unknown legacy Vault evidence, and purchased Assist level bounds (99/69/3). Missing fields remain unknown; contradictory fields are rejected. These are source-shape checks only: they do not prove module categories, effective coefficients, Vault ordering, initial combat state, or runtime composition. It explicitly denies exact replay and native forecasts. Keep your game exports outside the Git checkout. This program reads a local file only; it does not send the input elsewhere.
 
 ## Scope
 The public snapshot excludes owner-specific synchronization, saved profile binders, UI configured for private infrastructure, historical receipts, archived game/source samples, and external Box2D integration test modules. The native runtime is copied from the V2 development bundle; omitted integration tests are not represented as passing. The MIT-licensed SDK-derived workshop table and notices are included, along with synthetic and numeric test fixtures. Dependencies are pinned in Cargo.lock; fetch them via Cargo. No GitHub Actions workflow is included.
