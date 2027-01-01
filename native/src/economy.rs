@@ -967,6 +967,58 @@ pub(crate) fn fixture() -> Config {
 #[cfg(test)]
 mod tests {
     use super::*;
+    // Synthetic contract matrix; validates our modeled reward composition,
+    // not proprietary game formulas or actual matched run accuracy.
+    #[test]
+    fn joint_reward_contract_matrix_v2() {
+        for mask in 0u32..2048 {
+            let on = |bit: u32| mask & (1u32 << bit) != 0;
+            let (gt,bh,sl,dw,bot,bounty,orb,late,sprint,elite,born) =
+                (on(0),on(1),on(2),on(3),on(4),on(5),on(6),on(7),on(8),on(9),on(10));
+            let mut c = fixture();
+            c.coin_card = 2.;
+            c.cells_mastery = 1.25;
+            c.cells_flat = 7.;
+            if !gt { c.golden = None; }
+            c.validate().unwrap();
+            let mut s = State::new(c);
+            s.update_gt(c,0).unwrap();
+            s.sprint = sprint;
+            let r = Reward {
+                base: 4., cells: if elite {5.} else {0.},
+                gt_epoch: if gt && born {Some(s.gt_epoch)} else {None},
+                dw_tags: u64::from(dw), born_wave: 1, ..Reward::default()
+            };
+            let bcoin = if bot {6.} else {1.};
+            let bcell = if bot {3.} else {1.};
+            let guardian = if bounty {1.5} else {1.};
+            let a = s.kill(c,r,if late {4} else {1},1,bh,sl,orb,bcoin,bcell,guardian,1.).unwrap();
+            // Independent factor oracle using exact integral coefficients.
+            let coin = if sprint {0.} else {
+                let mut v = 80.;
+                for (enabled,factor) in [(gt,5.),(bh,2.),(sl,3.),(dw,2.),(orb,2.),(bot,6.),(bounty,1.5),(late,0.5)] {
+                    if enabled {v *= factor;}
+                }
+                v
+            };
+            let variable = if elite {6.25 * if dw {2.} else {1.}
+                * if bot {3.} else {1.} * if sprint {0.2} else {1.}} else {0.};
+            let cell = variable + if elite {7.} else {0.};
+            assert!((s.metrics.kill_coins-coin).abs()<1e-9,"coins mask {mask}");
+            assert!((s.metrics.kill_cells-cell).abs()<1e-9,"cells mask {mask}");
+            assert!((a.bot_cells_marginal-if bot {variable*2./3.} else {0.}).abs()<1e-9,"bot cells mask {mask}");
+            assert_eq!(s.metrics.dw_tagged_kills,u64::from(dw),"DW mark mask {mask}");
+            assert_eq!(s.metrics.late_kills,u64::from(late),"late mask {mask}");
+            assert!((a.bot_marginal-if bot {coin*5./6.} else {0.}).abs()<1e-9,"bot marginal mask {mask}");
+            assert!((a.bounty_marginal-if bounty {coin/3.} else {0.}).abs()<1e-9,"guardian mask {mask}");
+            s.update_gt(c,4).unwrap();
+            // One eligible birth: GT marginal is 4/5 of the joint kill reward.
+            let expected_combo=if gt && born && !sprint {coin*0.8*f64::from(1.001_f32-1.)} else {0.};
+            assert!((s.metrics.combo_coins-expected_combo).abs()<1e-9,"combo mask {mask}");
+            assert!(s.metrics.valid(),"valid mask {mask}");
+        }
+    }
+
     #[test]
     fn source_dw_overlapping_countdowns_and_remaining_effect_budget() {
         let mut cfg = fixture();

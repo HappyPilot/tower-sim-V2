@@ -29,3 +29,6 @@ Snapshot verification: 573 Rust tests and one static export test passed; the 10 
 
 ## License
 MIT. Preserve the copyright and license notices in LICENSE and native/licenses/. The Tower and MyTower remain the property of their respective owners; this project is independent and unofficial.
+
+### Reporting an issue safely
+Share the commit, operating system, toolchain versions, game build/data version, a normalized error and a synthetic reproduction. Do not post your raw game export, complete inspector output, preset names, local paths or export fingerprints. The static inspector runs locally, but its output contains your literal preset label and the SHA-256 fingerprint of the export. Field presence does not certify a valid full game profile or forecast readiness.
